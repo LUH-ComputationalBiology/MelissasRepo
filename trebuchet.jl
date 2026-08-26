@@ -79,11 +79,12 @@ distances = [
 environment = Environment(0.5, 100.0)
 imprecise_trebuchet = Trebuchet(500, 0.25pi)
 
-function aim(trebuchet, environment; N = 5, η = 0.05) # N and η(\eta) are keyword arguments
+function aim(trebuchet, environment; ϵ = 0.1, η = 0.05) # ϵ(\epsilon) and η(\eta) are keyword arguments
     better_trebuchet = copy(trebuchet)
-    for _ in 1:N
+    hit = x -> abs(shoot_distance([environment.wind, x[2], x[1]]) - environment.target_distance)
+    while hit(better_trebuchet) > ϵ
         grad = gradient(
-            x -> abs(shoot_distance([environment.wind, x[2], x[1]]) - environment.target_distance),
+            hit,
             better_trebuchet
         )
         better_trebuchet = Trebuchet(better_trebuchet - 0.05 * grad)
@@ -91,7 +92,7 @@ function aim(trebuchet, environment; N = 5, η = 0.05) # N and η(\eta) are keyw
     return better_trebuchet
 end
 
-better_trebuchet = aim(imprecise_trebuchet, environment, N = 10)
+better_trebuchet = aim(imprecise_trebuchet, environment)
 println("Old distance: ", shoot_distance(imprecise_trebuchet, environment),
     "\nNew distance: ", shoot_distance(better_trebuchet, environment)
 )
