@@ -63,4 +63,17 @@ function (windspeed, angle, weight)
     Trebuchets.shoot(windspeed, angle, weight)[2]
 end
 
+function aim(trebuchet, environment; ϵ = 0.1, η = 0.05) # ϵ(\epsilon) and η(\eta) are keyword arguments
+    better_trebuchet = copy(trebuchet)
+    hit = x -> abs(shoot_distance([environment.wind, x[2], x[1]]) - environment.target_distance)
+    while hit(better_trebuchet) > ϵ
+        grad = gradient(
+            hit,
+            better_trebuchet
+        )
+        better_trebuchet = Trebuchet(better_trebuchet - 0.05 * grad)
+    end
+    return better_trebuchet
+end
+
 end # MelissasModule
