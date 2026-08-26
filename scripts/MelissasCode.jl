@@ -1,5 +1,6 @@
-include("MelissasModule.jl")
-using .MelissasModule
+using Pkg
+Pkg.activate(@__DIR__)
+using MelissasPackage
 
 environment = Environment(0.5, 100.0)
 trebuchet = Trebuchet(500, 0.25pi);
